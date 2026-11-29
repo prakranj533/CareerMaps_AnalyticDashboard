@@ -15,7 +15,7 @@ export async function fetchSheetTabAsObjects(params: {
   signal?: AbortSignal;
 }): Promise<GvizRowObject[]> {
   const { sheetId, gid, sheet, preferFormatted, signal } = params;
-  const base = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
+  const base = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&t=${Date.now()}`;
   const url =
     sheet !== undefined && sheet !== null && sheet !== ''
       ? `${base}&sheet=${encodeURIComponent(sheet)}`

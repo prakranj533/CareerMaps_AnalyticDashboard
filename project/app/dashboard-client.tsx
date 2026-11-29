@@ -108,7 +108,7 @@ export default function Dashboard() {
   // Map sheet rows to DashboardRecord shape for rendering the Sessions list
   const liveData: DashboardRecord[] = useMemo(() => {
     const all = rows.map((r, idx) => ({
-      srNo: idx + 1,
+      srNo: Number(r['Sr No.'] ?? '') || idx + 1,
       shgName: String(r['SHG Name'] ?? ''),
       videoName: String(r['Video Name'] ?? ''),
       subjectFromAI: String(r['Subject from AI'] ?? ''),
@@ -120,7 +120,7 @@ export default function Dashboard() {
       classIssues: Number(r['Class Issues (20)'] ?? 0),
       classIssuesComments: String(r['Class Issues Comments'] ?? ''),
       instructorIssues: Number(r['Instructor Issues (20)'] ?? 0),
-      instructorIssuesComments: String(r['Instructor Issues Comments'] ?? ''),
+      instructorIssuesComments: String(r['Instructor Issues Comments'] ?? r['Instuctor Issues Comments'] ?? ''),
       contentStructure: Number(r['Content Structure (20)'] ?? 0),
       contentStructureComments: String(r['Content Structure Comments'] ?? ''),
       platformUsage: Number(r['Platform Tool Usage (20)'] ?? 0),
@@ -175,13 +175,14 @@ export default function Dashboard() {
     });
   }, [liveData, searchTerm, selectedSHG, scoreFilter]);
 
-  // Sort by most recent date first
+  // Sort by sheet Sr No. (newest appended rows first) so the latest
+  // entries stay on top even when Date Created is blank
   const sortedData = useMemo(() => {
     const toTime = (d: string) => {
       const t = new Date(d).getTime();
       return isNaN(t) ? 0 : t;
     };
-    return [...filteredData].sort((a, b) => toTime(b.dateCreated) - toTime(a.dateCreated));
+    return [...filteredData].sort((a, b) => b.srNo - a.srNo || toTime(b.dateCreated) - toTime(a.dateCreated));
   }, [filteredData]);
 
   const scoreDistribution = useMemo(() => {
@@ -1437,6 +1438,9 @@ export default function Dashboard() {
                                 <CalendarIcon className="h-3 w-3" />
                                 {record.dateCreated}
                               </div>
+                              <Badge variant="outline" className="mt-2 w-fit text-[11px] text-slate-500 border-slate-200">
+                                Sheet row {record.srNo}
+                              </Badge>
                             </div>
                             <div className="flex flex-col items-end gap-2">
                               <div className={`text-2xl font-bold ${getScoreColor(record.finalScore)}`}>

@@ -32,7 +32,8 @@ export default function ScoresPage() {
   });
 
   const data = useMemo(() => {
-    const records = rows.map((r: any) => ({
+    const records = rows.map((r: any, idx: number) => ({
+      srNo: Number(r['Sr No.'] ?? '') || idx + 1,
       shgName: String(r['SHG Name'] ?? ''),
       videoName: String(r['Video Name'] ?? ''),
       score: Number(r['Final Score (100)'] ?? 0),
@@ -152,6 +153,11 @@ export default function ScoresPage() {
                 <CardContent className="p-5 space-y-3">
                   <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] items-start">
                     <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-[11px] text-slate-500 border-slate-200 w-fit">
+                          Sheet row {r.srNo}
+                        </Badge>
+                      </div>
                       <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{r.shgName}</h3>
                       <p className="text-sm text-slate-500 truncate">{r.videoName}</p>
                     </div>
