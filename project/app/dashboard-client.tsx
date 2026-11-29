@@ -39,7 +39,7 @@ import {
   Legend
 } from 'recharts';
 import Link from 'next/link';
-import { Users, BookOpen, CirclePlay as PlayCircle, TrendingUp, Search, Filter, Eye, Calendar as CalendarIcon, ChevronDown, X as XIcon, Star, TriangleAlert as AlertTriangle, Loader2, Donut, Radar as RadarIcon, LogOut, ShieldCheck } from 'lucide-react';
+import { Users, BookOpen, CirclePlay as PlayCircle, TrendingUp, Search, Filter, Eye, Calendar as CalendarIcon, ChevronDown, X as XIcon, Star, TriangleAlert as AlertTriangle, Loader2, Donut, Radar as RadarIcon, LogOut, ShieldCheck, RefreshCw } from 'lucide-react';
 import type { DashboardRecord } from '@/lib/dashboard-data';
 import { useSheetDashboard } from '@/hooks/useSheetDashboard';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
@@ -81,6 +81,7 @@ export default function Dashboard() {
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [tempRange, setTempRange] = useState<{ from: Date | null; to: Date | null }>({ from: null, to: null });
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const { isAdmin } = useIsAdmin();
 
   // Live data from Google Sheet (gid=0)
@@ -453,6 +454,15 @@ export default function Dashboard() {
     setDatePickerOpen(false);
   };
 
+  const handleRefresh = async () => {
+    try {
+      setIsRefreshing(true);
+      await reload();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   const handleSignOut = async () => {
     try {
       setIsSigningOut(true);
@@ -501,6 +511,17 @@ export default function Dashboard() {
               <div className="text-xs text-[#6B7280] hidden md:block">
                 Last updated: {lastUpdatedAt ? new Date(lastUpdatedAt).toLocaleTimeString() : '—'}
               </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleRefresh}
+                disabled={isRefreshing}
+                className="gap-2 text-[#374151] border-[#E5E7EB] hover:bg-[#E6F4EC] hover:border-[#0B6B41]"
+                title="Fetch the latest rows from the Google Sheet"
+              >
+                <RefreshCw className={`h-4 w-4 text-[#0B6B41] ${isRefreshing ? 'animate-spin' : ''}`} />
+                {isRefreshing ? 'Refreshing…' : 'Refresh'}
+              </Button>
               <div className="hidden md:flex items-center gap-2">
                 <Popover open={datePickerOpen} onOpenChange={(open) => {
                   if (open) {
