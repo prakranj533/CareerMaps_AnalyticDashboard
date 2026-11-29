@@ -61,6 +61,44 @@ export async function fetchSheetTabAsObjects(params: {
   return objects;
 }
 
+// Some imported rows have empty numeric score cells while the AI audit
+// text in OUTPUT still contains the scores. Parse them as a fallback.
+export interface AuditScores {
+  engagement: number | null;
+  classIssues: number | null;
+  instructorIssues: number | null;
+  contentStructure: number | null;
+  platformUsage: number | null;
+  finalScore: number | null;
+}
+
+export function parseAuditScores(output: any): AuditScores {
+  const text = String(output ?? '');
+  const pick = (re: RegExp) => {
+    const m = text.match(re);
+    if (!m) return null;
+    const n = Number(m[1]);
+    return Number.isNaN(n) ? null : n;
+  };
+  return {
+    engagement: pick(/Engagement:\s*(\d+)/i),
+    classIssues: pick(/Class\s+Issues:\s*(\d+)/i),
+    instructorIssues: pick(/Instructor\s+Issues:\s*(\d+)/i),
+    contentStructure: pick(/Content\s+Structure:\s*(\d+)/i),
+    platformUsage: pick(/Platform\s+Tool\s+Usage:\s*(\d+)/i),
+    finalScore: pick(/Final\s+(?:Overall\s+)?Score:\s*(\d+)/i),
+  };
+}
+
+// Read a numeric sheet cell; when the cell is blank, fall back to the
+// value parsed from the AI audit text.
+export function sheetScore(raw: any, fallback: number | null): number {
+  if (raw === null || raw === undefined || raw === '') return fallback ?? 0;
+  const n = Number(raw);
+  if (Number.isNaN(n) || (n === 0 && fallback != null && fallback > 0)) return fallback ?? 0;
+  return n;
+}
+
 // Convert gviz date string like "Date(2025,6,25)" to ISO-like "2025-07-25".
 // If value is already a readable date string, return as-is.
 export function normalizeGvizDate(value: any): string {

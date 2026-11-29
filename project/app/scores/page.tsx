@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useSheetDashboard } from '@/hooks/useSheetDashboard';
+import { parseAuditScores, sheetScore } from '@/lib/sheets';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -36,7 +37,7 @@ export default function ScoresPage() {
       srNo: Number(r['Sr No.'] ?? '') || idx + 1,
       shgName: String(r['SHG Name'] ?? ''),
       videoName: String(r['Video Name'] ?? ''),
-      score: Number(r['Final Score (100)'] ?? 0),
+      score: sheetScore(r['Final Score (100)'], parseAuditScores(r['OUTPUT']).finalScore),
     }));
 
     const filtered = records.filter(

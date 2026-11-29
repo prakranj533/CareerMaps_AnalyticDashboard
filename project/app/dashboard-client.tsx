@@ -43,7 +43,7 @@ import { Users, BookOpen, CirclePlay as PlayCircle, TrendingUp, Search, Filter, 
 import type { DashboardRecord } from '@/lib/dashboard-data';
 import { useSheetDashboard } from '@/hooks/useSheetDashboard';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
-import { normalizeGvizDate } from '@/lib/sheets';
+import { normalizeGvizDate, parseAuditScores, sheetScore } from '@/lib/sheets';
 import { normalizeShgName } from '@/lib/shg-slug';
 import { SHEET_ID, SHEET_GID, DEFAULT_REFRESH_MS } from '@/lib/config';
 import { CORE_SUBJECTS } from '@/lib/subject-categories';
@@ -108,7 +108,9 @@ export default function Dashboard() {
 
   // Map sheet rows to DashboardRecord shape for rendering the Sessions list
   const liveData: DashboardRecord[] = useMemo(() => {
-    const all = rows.map((r, idx) => ({
+    const all = rows.map((r, idx) => {
+      const audit = parseAuditScores(r['OUTPUT']);
+      return {
       srNo: Number(r['Sr No.'] ?? '') || idx + 1,
       shgName: String(r['SHG Name'] ?? ''),
       videoName: String(r['Video Name'] ?? ''),
@@ -116,19 +118,20 @@ export default function Dashboard() {
       videoUrl: String(r['Video URL'] ?? 'NA'),
       dateCreated: normalizeGvizDate(r['Date Created']),
       output: String(r['OUTPUT'] ?? ''),
-      engagement: Number(r['Engagement (20)'] ?? 0),
+      engagement: sheetScore(r['Engagement (20)'], audit.engagement),
       engagementComments: String(r['Engagement Comments'] ?? ''),
-      classIssues: Number(r['Class Issues (20)'] ?? 0),
+      classIssues: sheetScore(r['Class Issues (20)'], audit.classIssues),
       classIssuesComments: String(r['Class Issues Comments'] ?? ''),
-      instructorIssues: Number(r['Instructor Issues (20)'] ?? 0),
+      instructorIssues: sheetScore(r['Instructor Issues (20)'], audit.instructorIssues),
       instructorIssuesComments: String(r['Instructor Issues Comments'] ?? r['Instuctor Issues Comments'] ?? ''),
-      contentStructure: Number(r['Content Structure (20)'] ?? 0),
+      contentStructure: sheetScore(r['Content Structure (20)'], audit.contentStructure),
       contentStructureComments: String(r['Content Structure Comments'] ?? ''),
-      platformUsage: Number(r['Platform Tool Usage (20)'] ?? 0),
+      platformUsage: sheetScore(r['Platform Tool Usage (20)'], audit.platformUsage),
       platformUsageComments: String(r['Platform Tool Usage comments'] ?? ''),
-      finalScore: Number(r['Final Score (100)'] ?? 0),
+      finalScore: sheetScore(r['Final Score (100)'], audit.finalScore),
       issuesToImprove: String(r['Issues to Improve'] ?? ''),
-    }));
+      };
+    });
     if (!startDate && !endDate) return all;
     return all.filter((rec) => {
       const d = parseIsoDate(rec.dateCreated);
