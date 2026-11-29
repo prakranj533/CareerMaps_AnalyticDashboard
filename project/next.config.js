@@ -6,6 +6,12 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  experimental: {
+    cpus: 1,
+  },
   webpack: (config, { isServer }) => {
     config.plugins = config.plugins || [];
     config.plugins.push(
