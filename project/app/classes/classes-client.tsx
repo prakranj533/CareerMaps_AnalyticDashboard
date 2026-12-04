@@ -235,21 +235,11 @@ export default function ClassesClient() {
           {sessions.length > 0 ? (
             <div className="space-y-4">
               {sessions.map((record) => {
-                const mergeStatus = record.mergeStatus;
-                const isMerged = mergeStatus === "Y";
-                const isNotMerged = mergeStatus === "N";
-                const mergeLabel = mergeStatus
-                  ? isMerged
-                    ? "Merged"
-                    : isNotMerged
-                    ? "Not merged"
-                    : mergeStatus
-                  : "—";
+                const isMerged = record.mergeStatus === "Y";
+                const mergeLabel = isMerged ? "Merged" : "Not merged";
                 const mergeBadgeClasses = isMerged
                   ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
-                  : isNotMerged
-                  ? "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300"
-                  : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
+                  : "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300";
 
                 return (
                   <Card key={record.id} className="surface-card">
@@ -307,13 +297,9 @@ export default function ClassesClient() {
                                 Merge
                               </dt>
                               <dd>
-                                {mergeStatus ? (
-                                  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${mergeBadgeClasses}`}>
-                                    {mergeLabel}
-                                  </span>
-                                ) : (
-                                  <span className="text-sm text-slate-500">—</span>
-                                )}
+                                <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${mergeBadgeClasses}`}>
+                                  {mergeLabel}
+                                </span>
                               </dd>
                             </div>
                           </dl>
@@ -322,12 +308,6 @@ export default function ClassesClient() {
                             <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full">
                               <Calendar className="h-3 w-3 text-[hsl(var(--primary))]" />
                               {record.dateCreated}
-                            </span>
-                            <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full">
-                              Engagement {record.engagement}/20
-                            </span>
-                            <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full">
-                              Instructor {record.instructorIssues}/20
                             </span>
                           </div>
                           {record.issuesToImprove && (
